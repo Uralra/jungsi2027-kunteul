@@ -49,7 +49,7 @@ input.big{font-size:20px;font-weight:800;padding:6px 10px}
 .pos{display:inline-block;font-size:11px;font-weight:700;border-radius:4px;padding:0 5px}.pos.up{background:#fff1d9;color:#8a5a00}.pos.near{background:#e9eef5;color:var(--acc)}.pos.down{background:#e6f5ee;color:#1b6b45}
 .bd{display:inline-block;font-size:10.5px;font-weight:700;border-radius:3px;padding:0 4px;margin:1px 2px 0 0;white-space:nowrap}
 .bd.mv{background:#fde7d0;color:#8a4300}.bd.chg{border:1px solid var(--red);color:var(--red)}.bd.new{background:#e4002b;color:#fff}.bd.mrg{background:#6a1b9a;color:#fff}.bd.spl{background:#e65100;color:#fff}.bd.ppl{background:#eef1f5;color:#445}.bd.gap{background:#1f3b63;color:#fff}.bd.inel{background:#555;color:#fff}.bd.trk{background:#0d47a1;color:#fff}.bd.sp{background:#b45309;color:#fff}
-.tile.sp{cursor:default;border-left-color:#b45309;background:#fffaf0}.spl{font-size:11.5px;color:#444;margin-top:3px;line-height:1.45}.band.spb{color:#b45309}
+.tile.sp{cursor:default;border-left-color:#b45309;background:#fffaf0}details.tile.sp{padding:5px 10px}details.tile.sp>summary{cursor:pointer;list-style:none;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}details.tile.sp>summary::-webkit-details-marker{display:none}details.tile.sp>summary:before{content:'▸';color:#b45309;font-size:11px}details.tile.sp[open]>summary:before{content:'▾'}details.tile.sp .un{font-size:13.5px}details.tile.sp .lab{flex:1 1 auto}details.tile.sp .val{font-size:13.5px;margin-left:auto}details.tile.sp[open]{padding-bottom:8px}.sbars{background:#faf8f4;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0}.sbars .hd{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:6px}.sbars .hd b{font-size:14px}.sbars .hd span{font-size:11.5px;color:var(--mute)}.sbars .r{display:grid;grid-template-columns:42px 1fr 34px;align-items:center;gap:8px;margin:5px 0;font-size:13px}.sbars .tr{position:relative;height:16px;background:#e9e4da;border-radius:4px}.sbars .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:4px}.sbars .tr .ln{position:absolute;top:-4px;bottom:-4px;border-left:2px dashed #222}.sbars .v{font-weight:800;text-align:right}.sbars .lg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;color:var(--mute);margin-top:6px}.sbars .lg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}.spl{font-size:11.5px;color:#444;margin-top:3px;line-height:1.45}.band.spb{color:#b45309}
 .empty{padding:20px;color:var(--mute);font-size:13px}
 .statgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.statgrid div{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:6px 10px}.statgrid small{color:var(--mute);font-size:11.5px;display:block}.statgrid b{font-size:22px}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:12.5px}.kv span{color:var(--mute)}.kv b{font-weight:600;text-align:right}
@@ -92,6 +92,7 @@ tr.ex td{color:var(--mute)}tr.ex td:first-child{text-decoration:line-through;tex
     <label class="f">영어 등급<select id="sE"></select></label>
     <label class="f">한국사 등급<select id="sH"></select></label>
   </div>
+  <div class="sbars" id="sBars"></div>
   <div class="box" id="rawBox" style="background:#fff">
     <div id="pasteWrap" style="margin-bottom:8px">
       <label class="f" style="margin:0"><b>질문 글 붙여넣기</b> <span class="small mut">학생 글을 그대로 넣고 '읽기' (한 명씩). 확실히 읽힌 것만 채우고 나머지는 빨간색으로 알려줘요</span>
@@ -287,15 +288,25 @@ function tile(x){const c=x.c,v=x.E?x.E.total:null;
   <div style="margin-top:3px">${POS(x)} ${badges(x)}</div></button>`}
 function spBand(g){if(SET.sp===false)return '';const q=(SET.q||'').trim().toLowerCase();
   const a=(DATA.sp||[]).filter(x=>x.g===g&&!(isMale()&&WU.has(x.u))&&(!q||(UN[x.u].n+' '+x.n).toLowerCase().includes(q)));if(!a.length)return '';
-  return `<div class="band spb">특별전형 · 놓치지 말 것</div>`+a.map(spTile).join('')}
+  return `<div class="band spb">특별전형 · 놓치지 말 것 (${a.length}) <span style="font-weight:400">· 눌러서 보기</span></div>`+a.map(spTile).join('')}
 function spTile(x){const ok=ready();const f=x.fi!=null?FORMS[x.fi]:null;const E=ok&&f?eff(f):null;
   const v=!x.su?'<span class="val">수능 미반영</span>':E?`<span class="val ${E.total>=+SET.thr?'blue':E.total<=-SET.thr?'red':''}">${sg(E.total)}</span>`:'<span class="val">보류</span>';
-  return `<div class="tile sp"><div class="t1"><span class="un">${esc(UN[x.u].n)}</span>${v}</div><div class="lab">${esc(x.n)}</div>
-  <div style="margin-top:2px"><span class="bd sp">${esc(x.lab)}</span>${x.mv?'<span class="bd mv">2027 군 이동</span>':''}</div>
+  return `<details class="tile sp"><summary><span class="un">${esc(UN[x.u].n)}</span><span class="lab">${esc(x.n)}</span>${v}</summary>
+  <div style="margin-top:4px"><span class="bd sp">${esc(x.lab)}</span>${x.mv?'<span class="bd mv">2027 군 이동</span>':''}</div>
   <div class="meta">2027 ${x.cr?'<b class="red">수시 이월 시에만 선발</b>':(x.A27??'-')+'명'} · ${num(x.p26)?`26 합격선 <b>${f1(x.p26)}</b>`:'26 입결 없음'}</div>
-  <div class="spl"><b>전형</b> ${esc(x.el||'-')}${x.su&&E?' · 유불리는 수능 부분만':''}</div>${x.q?`<div class="spl"><b>자격</b> ${esc(x.q)}</div>`:''}${x.nt?`<div class="spl"><b>꼭 알 것</b> ${esc(x.nt)}</div>`:''}${x.pg?`<div class="spl mut">${esc(x.pg)}</div>`:''}</div>`}
+  <div class="spl"><b>전형</b> ${esc(x.el||'-')}${x.su&&E?' · 유불리는 수능 부분만':''}</div>${x.q?`<div class="spl"><b>자격</b> ${esc(x.q)}</div>`:''}${x.nt?`<div class="spl"><b>꼭 알 것</b> ${esc(x.nt)}</div>`:''}${x.pg?`<div class="spl mut">${esc(x.pg)}</div>`:''}</details>`}
+function drawBars(){const el=$('sBars');if(!el)return;const ok=ready();
+  const it=[['국어',S.k],['수학',S.m],['탐구1',S.t1],['탐구2',S.t2]];
+  if(!ok){el.innerHTML=`<div class="hd"><b>과목별 성적</b><span>국어·수학·탐구1·탐구2 백분위를 모두 넣으면 그려져요</span></div>`;return}
+  const B=base();const mn=Math.min(...it.map(x=>x[1]));const lo=mn>=70?70:Math.max(0,Math.floor((mn-5)/10)*10);const hi=100;
+  const pc=v=>Math.max(0,Math.min(100,(v-lo)/(hi-lo)*100));
+  const col=v=>v>=B+1?['#2f5d9e','var(--acc)']:v<=B-1?['#e0832b','#c25e00']:['#7a7066','#5d554d'];
+  el.innerHTML=`<div class="hd"><b>과목별 성적</b><span>점선 = 평균 ${f1(B)} · 눈금 ${lo}~${hi}</span></div>`+
+   it.map(([n,v])=>{const c=col(v);return `<div class="r"><span>${n}</span><div class="tr"><i style="width:${pc(v)}%;background:${c[0]}"></i><span class="ln" style="left:${pc(B)}%"></span></div><span class="v" style="color:${c[1]}">${+v.toFixed(1)}</span></div>`}).join('')+
+   `<div class="r"><span>영어</span><span style="grid-column:2/4;color:var(--mute)">${S.e?S.e+'등급':'-'}</span></div>`+
+   `<div class="lg"><span><i style="background:#2f5d9e"></i>평균보다 1 이상 높음</span><span><i style="background:#e0832b"></i>1 이상 낮음</span><span><i style="background:#7a7066"></i>평균 근처</span></div>`}
 let LAST=[];
-function render(){fromForm();persistCur();const ok=ready();$('avg').textContent=ok?f2(base()):'—';
+function render(){fromForm();persistCur();const ok=ready();$('avg').textContent=ok?f2(base()):'—';drawBars();
   $('diag').textContent=ok?`탐구 차이 ${Math.abs(S.t1-S.t2)}점 · ${Math.abs(S.t1-S.t2)>=15?'탐구 상위 1과목 반영 계열을 먼저 확인하세요.':'강한 영역에 비중을 크게 두는 계열을 확인하세요.'}`:'국어·수학·탐구1·탐구2 백분위를 모두 넣어 주세요.';
   $('rngTxt').textContent=ok?`2026 합격선 ${f2(base()-SET.dn)} ~ ${f2(base()+SET.up)} 인 계열을 찾아요.`:'';
   const X=compute();LAST=X;const cnt=k=>X.filter(x=>x.st===k).length;
